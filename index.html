@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <base href="/-spotify-tablet-player/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0f12" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+    <title>Spotify Tablet Player</title>
+    <meta name="description" content="A modular Single-DIN style Spotify web player for low-end Android tablets." />
+
+    <link rel="manifest" href="public/manifest.webmanifest" />
+    <link rel="icon" href="assets/icons/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+    <link rel="mask-icon" href="assets/icons/mask-icon.svg" color="#00ffd1" />
+
+    <!-- Styles -->
+    <link rel="preload" href="styles/variables.css" as="style" />
+    <link rel="preload" href="styles/base.css" as="style" />
+    <link rel="preload" href="styles/components.css" as="style" />
+    <link rel="preload" href="styles/screens.css" as="style" />
+    <link rel="stylesheet" href="styles/variables.css" />
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/components.css" />
+    <link rel="stylesheet" href="styles/screens.css" />
+
+    <!-- PWA iOS -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+    <!-- No Spotify SDK here: deferred until user gesture in app.js -->
+  </head>
+  <body class="theme-dark-neon">
+    <div id="app">
+      <!-- Status bar -->
+      <header id="status-bar" role="banner" class="status-bar">
+        <div class="status-left">
+          <span id="status-time" aria-label="Current time">--:--</span>
+          <span id="status-conn" class="pill online" aria-live="polite">Online</span>
+        </div>
+        <div class="status-center">
+          <span id="status-orientation" class="orientation-hint" hidden>Rotate device for landscape</span>
+        </div>
+        <div class="status-right">
+          <span id="status-device" class="device-indicator" title="Active device">Device: --</span>
+          <span id="status-battery" class="battery" aria-hidden="true">🔋</span>
+        </div>
+      </header>
+
+      <!-- Main router outlet -->
+      <main id="router-outlet" role="main" tabindex="-1" aria-live="polite"></main>
+
+      <!-- Toasts -->
+      <div id="toasts" class="toasts" aria-live="assertive" aria-atomic="true"></div>
+
+      <!-- Onboarding overlay: Tap to Start -->
+      <div id="tap-to-start" class="overlay start-overlay" role="dialog" aria-modal="true" aria-label="Tap to start playback" hidden>
+        <div class="overlay-content glass">
+          <img src="assets/images/logo.svg" alt="App logo" class="logo" />
+          <h1>Spotify Tablet Player</h1>
+          <p>Tap to unlock audio and load the Spotify player.</p>
+          <button id="start-btn" class="btn btn-primary btn-xl">Tap to Start</button>
+          <p class="fineprint">Requires Spotify Premium</p>
+        </div>
+      </div>
+
+      <!-- Auth prompt overlay -->
+      <div id="auth-overlay" class="overlay auth-overlay" role="dialog" aria-modal="true" aria-label="Sign in to Spotify" hidden>
+        <div class="overlay-content glass">
+          <h2>Sign in to Spotify</h2>
+          <p>This app requires Spotify authorization to play music.</p>
+          <button id="auth-btn" class="btn btn-accent btn-lg">Sign in with Spotify</button>
+          <p class="fineprint">You’ll be redirected to Spotify and back.</p>
+        </div>
+      </div>
+
+      <!-- Premium required overlay -->
+      <div id="premium-overlay" class="overlay premium-overlay" role="dialog" aria-modal="true" aria-label="Spotify Premium Required" hidden>
+        <div class="overlay-content glass">
+          <h2>Spotify Premium required</h2>
+          <p>Playback via the Web Playback SDK requires a Spotify Premium account.</p>
+          <a class="btn btn-primary" href="https://www.spotify.com/premium/" target="_blank" rel="noopener">Get Premium</a>
+          <button id="premium-dismiss" class="btn btn-ghost">Dismiss</button>
+        </div>
+      </div>
+
+      <!-- Offline overlay -->
+      <div id="offline-overlay" class="overlay offline-overlay" role="dialog" aria-modal="true" aria-label="Offline" hidden>
+        <div class="overlay-content glass">
+          <h2>Offline</h2>
+          <p>No network connection. Some features are unavailable.</p>
+          <button id="retry-network" class="btn btn-primary">Retry</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="src/app.js"></script>
+    <script>
+      // Register service worker (non-blocking)
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker
+            .register("public/service-worker.js", { scope: "/-spotify-tablet-player/" })
+            .catch((e) => console.debug("SW register failed", e));
+        });
+      }
+    </script>
+  </body>
+</html>

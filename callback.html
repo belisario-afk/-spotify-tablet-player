@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <base href="/-spotify-tablet-player/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spotify Auth Callback</title>
+    <style>
+      body { margin: 0; font: 16px/1.4 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif; background: #0b0f12; color: #e6edf3; display: grid; place-items: center; height: 100vh; }
+      .card { padding: 24px; background: #12171c; border: 1px solid #1f2a33; border-radius: 12px; max-width: 520px; text-align: center; }
+      .spinner { width: 32px; height: 32px; border: 3px solid #1f2a33; border-top-color: #00ffd1; border-radius: 50%; margin: 12px auto; animation: spin 0.85s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .fine { opacity: 0.8; font-size: 0.875rem; }
+      code { background: #0b0f12; padding: 0 6px; border-radius: 6px; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="spinner" aria-hidden="true"></div>
+      <h1>Completing sign-in…</h1>
+      <p class="fine">If you’re not redirected, <a id="go-home" href="/">click here</a>.</p>
+    </div>
+    <script>
+      (function () {
+        const BASE_PATH = "/-spotify-tablet-player/";
+        function parseHashParams() {
+          const hash = window.location.hash.replace(/^#/, "");
+          const params = new URLSearchParams(hash);
+          const token = params.get("access_token");
+          const tokenType = params.get("token_type");
+          const expiresIn = parseInt(params.get("expires_in") || "0", 10);
+          const state = params.get("state");
+          return { token, tokenType, expiresIn, state, raw: hash };
+        }
+
+        try {
+          const { token, tokenType, expiresIn, state } = parseHashParams();
+          if (token) {
+            const now = Date.now();
+            const payload = {
+              access_token: token,
+              token_type: tokenType || "Bearer",
+              expires_in: expiresIn,
+              // Store expiry ms timestamp with small safety margin
+              expires_at: now + (Math.max(expiresIn - 15, 0)) * 1000,
+              created_at: now,
+              state,
+              storage: "session",
+            };
+            sessionStorage.setItem("spotify_token", JSON.stringify(payload));
+          } else {
+            console.warn("No token present in hash fragment.");
+          }
+        } catch (e) {
+          console.error("Failed to parse auth callback", e);
+        } finally {
+          const target = sessionStorage.getItem("post_auth_redirect") || (BASE_PATH + "#/player");
+          sessionStorage.removeItem("post_auth_redirect");
+          window.location.replace(target);
+        }
+      })();
+    </script>
+  </body>
+</html>
